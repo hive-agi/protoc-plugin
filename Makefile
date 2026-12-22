@@ -40,8 +40,11 @@ $(OUTPUT): $(SRCS) Makefile project.clj
 $(PREFIX)$(BINDIR):
 	mkdir -p $@
 
+# The built file starts with a sh/cmd polyglot line and no shebang, so execve
+# refuses it when protoc is given an explicit --plugin path.
 install: $(OUTPUT) $(PREFIX)$(BINDIR)
-	cp $(OUTPUT) $(PREFIX)$(BINDIR)
+	(printf '#!/bin/sh\n'; cat $(OUTPUT)) > $(PREFIX)$(BINDIR)/$(NAME)
+	chmod +x $(PREFIX)$(BINDIR)/$(NAME)
 
 resources/testdata/protoc.request: $(PROTOS) Makefile
 	REQCAPTURE_OUTPUT=$@ protoc \
